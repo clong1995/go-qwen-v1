@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"strings"
 
 	conf "github.com/clong1995/go-qwen-v1/config"
 	"github.com/pkg/errors"
@@ -24,6 +25,9 @@ func Generate(prompt, negativePrompt string, n int64, size string, image []strin
 		return []string{}, errors.New("生成图片数量最多6张")
 	}
 
+	if len(size) < 3 {
+		return []string{}, errors.New("size格式为1024x1024")
+	}
 	if len(image) > 3 {
 		return []string{}, errors.New("参考图最多3张")
 	}
@@ -61,6 +65,7 @@ func Generate(prompt, negativePrompt string, n int64, size string, image []strin
 		return []string{}, errors.WithStack(err)
 	}
 	defer func() {
+		_, _ = io.Copy(io.Discard, resp.Body)
 		_ = resp.Body.Close()
 	}()
 
@@ -117,7 +122,7 @@ type generateError struct {
 }
 
 // GenerateAsync 异步生成图片
-// size 1024*1024
+// size 1024x1024
 func GenerateAsync(prompt, negativePrompt string, n int64, size string, image []string) (string, error) {
 	if len(prompt) < 1 {
 		return "", errors.New("提示词必填")
@@ -128,12 +133,18 @@ func GenerateAsync(prompt, negativePrompt string, n int64, size string, image []
 	if n > 6 {
 		return "", errors.New("生成图片数量最多6张")
 	}
+	if len(size) < 3 {
+		return "", errors.New("size格式为1024x1024")
+	}
 
 	if len(image) > 3 {
 		return "", errors.New("参考图最多3张")
 	}
 
 	url := fmt.Sprintf("https://%s.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/image-generation/generation", conf.WorkspaceId)
+
+	//统一所有的尺寸输入,异步方式需要*号
+	size = strings.ReplaceAll(size, "x", "*")
 
 	// 构造请求体
 	// 构造请求体
@@ -184,6 +195,7 @@ func GenerateAsync(prompt, negativePrompt string, n int64, size string, image []
 		return "", errors.WithStack(err)
 	}
 	defer func() {
+		_, _ = io.Copy(io.Discard, resp.Body)
 		_ = resp.Body.Close()
 	}()
 
@@ -275,6 +287,7 @@ func GenerateAsyncResult(taskId string) ([]string, error) {
 		return []string{}, errors.WithStack(err)
 	}
 	defer func() {
+		_, _ = io.Copy(io.Discard, resp.Body)
 		_ = resp.Body.Close()
 	}()
 

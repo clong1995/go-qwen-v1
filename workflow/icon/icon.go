@@ -5,7 +5,6 @@ import (
 
 	"github.com/clong1995/go-qwen-v1/image"
 	"github.com/clong1995/go-qwen-v1/text"
-	"github.com/clong1995/go-qwen-v1/tool"
 )
 
 func Generate(prompt string) (string, error) {
@@ -16,7 +15,7 @@ func Generate(prompt string) (string, error) {
 明亮鲜艳的`+bgColor+`色完全填充背景，背景形状为直角矩形，直接输出结果。
 内容:
 “`+prompt+`”`,
-		"你现在是一位专业的UI图标设计师。", "", tool.NoTool)
+		"", false)
 	if err != nil {
 		return "", err
 	}

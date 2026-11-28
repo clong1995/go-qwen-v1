@@ -4,10 +4,7 @@ import "testing"
 
 func TestGenerate(t *testing.T) {
 	type args struct {
-		apiKey     string
-		textModel  string
-		imageModel string
-		prompt     string
+		prompt string
 	}
 	tests := []struct {
 		name    string
@@ -18,7 +15,7 @@ func TestGenerate(t *testing.T) {
 		{
 			name: "icon",
 			args: args{
-				prompt: "陈勤口腔门诊部",
+				prompt: "可爱的兔子",
 			},
 		},
 	}
