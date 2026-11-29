@@ -92,7 +92,7 @@ func Generate(prompt, negativePrompt string, n int64, size string, image []strin
 		images[i] = v.Url
 	}
 
-	if len(images) < 0 {
+	if len(images) == 0 {
 		return []string{}, errors.New("结果为空")
 	}
 
