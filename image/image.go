@@ -14,7 +14,7 @@ import (
 
 // Generate 生成图片
 // size 1024x1024
-func Generate(prompt, negativePrompt string, n int64, size string, image []string) ([]string, error) {
+func Generate(prompt, negativePrompt string, n int64, size string, image []string, promptExtend bool) ([]string, error) {
 	if len(prompt) < 1 {
 		return []string{}, errors.New("提示词必填")
 	}
@@ -45,6 +45,7 @@ func Generate(prompt, negativePrompt string, n int64, size string, image []strin
 		Size:           size,
 		N:              n,
 		Image:          reference,
+		PromptExtend:   promptExtend,
 	}
 
 	jsonData, err := json.Marshal(reqBody)
@@ -108,6 +109,7 @@ type generateRequest struct {
 	Size           string   `json:"size"`
 	N              int64    `json:"n"`
 	Image          []string `json:"image,omitempty"`
+	PromptExtend   bool     `json:"prompt_extend"`
 }
 
 type generateResponse struct {
@@ -123,7 +125,7 @@ type generateError struct {
 
 // GenerateAsync 异步生成图片
 // size 1024x1024
-func GenerateAsync(prompt, negativePrompt string, n int64, size string, image []string) (string, error) {
+func GenerateAsync(prompt, negativePrompt string, n int64, size string, image []string, promptExtend bool) (string, error) {
 	if len(prompt) < 1 {
 		return "", errors.New("提示词必填")
 	}
@@ -162,6 +164,7 @@ func GenerateAsync(prompt, negativePrompt string, n int64, size string, image []
 			NegativePrompt: negativePrompt,
 			Size:           size,
 			N:              n,
+			PromptExtend:   promptExtend,
 		},
 	}
 
@@ -256,6 +259,7 @@ type generateAsyncParameters struct {
 	NegativePrompt string `json:"negative_prompt,omitempty"`
 	Size           string `json:"size,omitempty"`
 	N              int64  `json:"n,omitempty"`
+	PromptExtend   bool   `json:"prompt_extend"`
 }
 
 type generateAsyncResponse struct {
