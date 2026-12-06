@@ -1,6 +1,6 @@
 module github.com/clong1995/go-qwen-v1
 
-go 1.26
+go 1.27
 
 require github.com/pkg/errors v0.9.1
 
