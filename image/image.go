@@ -14,7 +14,7 @@ import (
 
 // Generate 生成图片
 // size 1024x1024
-func Generate(prompt, negativePrompt string, n int64, size string, image []string, promptExtend bool) ([]string, error) {
+func Generate(model, workspace, apiKey, prompt, negativePrompt string, n int64, size string, image []string, promptExtend bool) ([]string, error) {
 	if len(prompt) < 1 {
 		return []string{}, errors.New("提示词必填")
 	}
@@ -32,14 +32,33 @@ func Generate(prompt, negativePrompt string, n int64, size string, image []strin
 		return []string{}, errors.New("参考图最多3张")
 	}
 
-	url := fmt.Sprintf("https://%s.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/images/generations", conf.WorkspaceId)
+	var m string
+	if model != "" {
+		m = model
+	} else {
+		m = conf.ImageModel
+	}
+	var w string
+	if workspace != "" {
+		w = workspace
+	} else {
+		w = conf.WorkspaceId
+	}
+	var a string
+	if apiKey != "" {
+		a = apiKey
+	} else {
+		a = conf.ApiKey
+	}
+
+	url := fmt.Sprintf("https://%s.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/images/generations", w)
 
 	imageLen := min(3, len(image))
 	reference := image[:imageLen]
 
 	// 构造请求体
 	reqBody := generateRequest{
-		Model:          conf.ImageModel,
+		Model:          m,
 		Prompt:         prompt,
 		NegativePrompt: negativePrompt,
 		Size:           size,
@@ -59,7 +78,7 @@ func Generate(prompt, negativePrompt string, n int64, size string, image []strin
 	}
 
 	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("Authorization", "Bearer "+conf.ApiKey)
+	req.Header.Set("Authorization", "Bearer "+a)
 
 	resp, err := httpClient.Do(req)
 	if err != nil {
@@ -125,7 +144,7 @@ type generateError struct {
 
 // GenerateAsync 异步生成图片
 // size 1024x1024
-func GenerateAsync(prompt, negativePrompt string, n int64, size string, image []string, promptExtend bool) (string, error) {
+func GenerateAsync(model, workspace, apiKey, prompt, negativePrompt string, n int64, size string, image []string, promptExtend bool) (string, error) {
 	if len(prompt) < 1 {
 		return "", errors.New("提示词必填")
 	}
@@ -143,7 +162,26 @@ func GenerateAsync(prompt, negativePrompt string, n int64, size string, image []
 		return "", errors.New("参考图最多3张")
 	}
 
-	url := fmt.Sprintf("https://%s.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/image-generation/generation", conf.WorkspaceId)
+	var m string
+	if model != "" {
+		m = model
+	} else {
+		m = conf.ImageModel
+	}
+	var w string
+	if workspace != "" {
+		w = workspace
+	} else {
+		w = conf.WorkspaceId
+	}
+	var a string
+	if apiKey != "" {
+		a = apiKey
+	} else {
+		a = conf.ApiKey
+	}
+
+	url := fmt.Sprintf("https://%s.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/image-generation/generation", w)
 
 	//统一所有的尺寸输入,异步方式需要*号
 	size = strings.ReplaceAll(size, "x", "*")
@@ -151,7 +189,7 @@ func GenerateAsync(prompt, negativePrompt string, n int64, size string, image []
 	// 构造请求体
 	// 构造请求体
 	reqBody := generateAsyncRequest{
-		Model: conf.ImageModel,
+		Model: m,
 		Input: generateAsyncInput{
 			Messages: []generateAsyncMessages{
 				{
@@ -190,7 +228,7 @@ func GenerateAsync(prompt, negativePrompt string, n int64, size string, image []
 	}
 
 	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("Authorization", "Bearer "+conf.ApiKey)
+	req.Header.Set("Authorization", "Bearer "+a)
 	req.Header.Set("X-DashScope-Async", "enable")
 
 	resp, err := httpClient.Do(req)
@@ -272,19 +310,32 @@ type generateAsyncResponse struct {
 }
 
 // GenerateAsyncResult 获取结果
-func GenerateAsyncResult(taskId string) ([]string, error) {
+func GenerateAsyncResult(workspace, apiKey, taskId string) ([]string, error) {
 	if len(taskId) < 1 {
 		return []string{}, errors.New("任务id为空")
 	}
 
-	url := fmt.Sprintf("https://%s.cn-beijing.maas.aliyuncs.com/api/v1/tasks/%s", conf.WorkspaceId, taskId)
+	var w string
+	if workspace != "" {
+		w = workspace
+	} else {
+		w = conf.WorkspaceId
+	}
+	var a string
+	if apiKey != "" {
+		a = apiKey
+	} else {
+		a = conf.ApiKey
+	}
+
+	url := fmt.Sprintf("https://%s.cn-beijing.maas.aliyuncs.com/api/v1/tasks/%s", w, taskId)
 
 	req, err := http.NewRequest("GET", url, nil)
 	if err != nil {
 		return []string{}, errors.WithStack(err)
 	}
 
-	req.Header.Set("Authorization", "Bearer "+conf.ApiKey)
+	req.Header.Set("Authorization", "Bearer "+a)
 
 	resp, err := httpClient.Do(req)
 	if err != nil {

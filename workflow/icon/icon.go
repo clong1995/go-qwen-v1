@@ -7,7 +7,7 @@ import (
 	"github.com/clong1995/go-qwen-v1/text"
 )
 
-func Generate(prompt string) (string, error) {
+func Generate(model, workspace, apiKey, prompt string, promptExtend bool) (string, error) {
 	bgColor := backgroundColor()
 	//提取关键词
 	s, _, err := text.Generate(
@@ -21,7 +21,7 @@ func Generate(prompt string) (string, error) {
 	}
 
 	//生成图片
-	generate, err := image.Generate(s, "", 1, "521x512", []string{})
+	generate, err := image.Generate(model, workspace, apiKey, s, "", 1, "521x512", []string{}, promptExtend)
 	if err != nil {
 		return "", err
 	}
